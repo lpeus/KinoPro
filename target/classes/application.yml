@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: jdbc:sqlserver://localhost:1433;databaseName=LibraryInfo;encrypt=false;trustServerCertificate=true
+    username: sa
+    password: MyStrongPassword123!
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+
+  web:
+    resources:
+      static-locations: classpath:/static/
+      cache:
+        period: 0
+
+  mvc:
+    static-path-pattern: /static/**
+
+server:
+  port: 8080
+  error:
+    whitelabel:
+      enabled: false
+
+logging:
+  level:
+    com.kinopoisk: DEBUG
+    org.springframework.web: DEBUG

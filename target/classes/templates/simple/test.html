@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Test</title>
+</head>
+<body>
+<h1>Simple Test Page</h1>
+
+<h2>Pending Reviews: <span th:text="${pending != null ? pending.size() : 'null'}"></span></h2>
+<h2>All Reviews: <span th:text="${all != null ? all.size() : 'null'}"></span></h2>
+
+<div th:if="${pending != null and !pending.empty}">
+    <h3>First Pending Review:</h3>
+    <pre th:text="${pending[0]}"></pre>
+</div>
+
+<hr>
+<a href="/admin/reviews">Try Admin Page</a>
+</body>
+</html>

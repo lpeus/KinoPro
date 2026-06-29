@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>История просмотров - Кинопоиск</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div th:insert="~{fragments/header}"></div>
+
+<div class="container mt-4">
+    <h2>🕐 История просмотров</h2>
+    <p class="text-muted">Ваша история просмотра фильмов</p>
+
+    <!-- Сообщения -->
+    <div th:if="${error}" class="alert alert-danger alert-dismissible">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary" th:text="${totalViews}">0</h3>
+                    <p class="text-muted mb-0">Всего просмотров</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success" th:text="${totalDuration}">0</h3>
+                    <p class="text-muted mb-0">Минут просмотрено</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-warning" th:text="${averageDuration}">0</h3>
+                    <p class="text-muted mb-0">Средняя длительность</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- История просмотров -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Список просмотренных фильмов</h5>
+        </div>
+        <div class="card-body">
+            <div th:if="${viewingHistory == null || viewingHistory.empty}" class="alert alert-info text-center py-5">
+                <h4>История просмотров пуста</h4>
+                <p>Начните смотреть фильмы, чтобы они появились в истории</p>
+                <a th:href="@{/films}" class="btn btn-primary">Найти фильмы</a>
+            </div>
+
+            <div th:if="${viewingHistory != null && !viewingHistory.empty}">
+                <div th:each="history : ${viewingHistory}" class="d-flex align-items-center mb-3 p-3 border rounded">
+                    <img th:src="${history.get('Image') != null ? history.get('Image') : '/images/no-image.jpg'}" 
+                         class="rounded me-3"
+                         style="width: 60px; height: 90px; object-fit: cover;"
+                         th:alt="${history.get('Title')}">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1" th:text="${history.get('Title')}"></h6>
+                        <p class="mb-1 text-muted small">
+                            Год: <span th:text="${history.get('YearRelease')}"></span> |
+                            Рейтинг: ★ <span th:text="${history.get('Rating')}"></span>
+                        </p>
+                        <small class="text-muted">
+                            Просмотрено: <span th:text="${history.get('ViewedAt')}"></span>
+                        </small>
+                    </div>
+                    <div>
+                        <a th:href="@{/player/} + ${history.get('FilmId')}"
+                           class="btn btn-sm btn-success me-1"
+                           th:if="${user.isSubscriptionActive()}">▶ Смотреть снова</a>
+                        <a th:href="@{/films/} + ${history.get('FilmId')}" class="btn btn-sm btn-outline-primary">
+                            Подробнее
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

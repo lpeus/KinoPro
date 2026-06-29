@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация - Кинопоиск</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600&family=Poppins:wght@100;500;600;800;900&family=Lobster+Two:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* Фоновая анимация */
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;600&family=Poppins:wght@100;500;600;800;900&family=Lobster+Two:ital,wght@0,400;0,700;1,400&display=swap');
+
+        :root {
+            --font1: 'Poppins', sans-serif;
+            --white: #fff;
+            --black: #000;
+            --primary-dark: #222;
+            --primary-color: #5c5fc4;
+            --second-color: #c4c15c;
+        }
+
+        /* Фоновая анимация */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #1d1d1f 0%, #000 100%);
+            overflow: hidden;
+        }
+
+        .background-animation .container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .background-animation .box {
+            transform-style: preserve-3d;
+            animation: animate 7s ease-in-out infinite alternate;
+        }
+
+        .background-animation span {
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.5) 90%, transparent);
+            text-transform: uppercase;
+            line-height: 0.76em;
+            position: absolute;
+            color: var(--white);
+            font-size: 3.5em;
+            white-space: nowrap;
+            font-weight: bold;
+            padding: 0px 10px;
+            transform-style: preserve-3d;
+            text-shadow: 0 10px 15px rgba(0,0,0,0.3);
+            transform: translate(-50%, -50%) rotateX(calc(var(--i) * 22.5deg)) translateZ(109px);
+            opacity: 0.7;
+        }
+
+        .background-animation span i {
+            font-style: initial;
+        }
+
+        .background-animation span i:nth-child(1) {
+            color: var(--primary-color);
+        }
+
+        .background-animation span i:nth-child(2) {
+            color: var(--second-color);
+        }
+
+        @keyframes animate {
+            0% {
+                transform: perspective(500px) rotateX(0deg) rotate(5deg);
+            }
+            100% {
+                transform: perspective(50px) rotateX(360deg) rotate(5deg);
+            }
+        }
+
+        /* Основные стили */
+        body {
+            background: transparent;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .navbar {
+            background: rgba(29, 29, 31, 0.8) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1000;
+        }
+
+        /* Стили карточки */
+        .auth-card {
+            background: rgba(60, 60, 60, 0.7);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 0.8s ease-out;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .auth-card .card-header {
+            background: rgba(92, 95, 196, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px 20px 0 0 !important;
+            padding: 25px;
+            color: white;
+        }
+
+        .auth-card .card-body {
+            padding: 30px;
+        }
+
+        .auth-card .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 10px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .auth-card .form-control:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 0 0 0.2rem rgba(92, 95, 196, 0.25);
+        }
+
+        .auth-card .form-label {
+            color: #a2a2a8;
+            font-weight: 600;
+        }
+
+        .auth-card .form-text {
+            color: #888;
+        }
+
+        .auth-card .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #4a4da3);
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .auth-card .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(92, 95, 196, 0.3);
+        }
+
+        .auth-card a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .auth-card a:hover {
+            color: var(--second-color);
+        }
+
+        /* Центрирование контейнера */
+        .auth-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 40px 20px;
+        }
+
+        /* Стили для опции подписки */
+        .subscription-option {
+            background: rgba(92, 95, 196, 0.1);
+            border: 2px solid rgba(92, 95, 196, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .subscription-option:hover {
+            background: rgba(92, 95, 196, 0.15);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .subscription-option .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .subscription-option .form-check-label {
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .subscription-benefits {
+            color: #a2a2a8;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        .subscription-price {
+            color: var(--second-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+
+        /* Анимации */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .background-animation span {
+                font-size: 2em;
+            }
+
+            .auth-card {
+                margin: 20px;
+                max-width: 100%;
+            }
+
+            .auth-card .card-body {
+                padding: 20px;
+            }
+
+            .subscription-option {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .auth-card .card-header {
+                padding: 20px;
+            }
+
+            .auth-card .card-body {
+                padding: 15px;
+            }
+
+            .subscription-option {
+                padding: 12px;
+            }
+
+            .subscription-option .form-check-label {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Фоновая анимация -->
+<div class="background-animation">
+    <div class="container">
+        <div class="box">
+                <span style="--i: 1">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 2">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 3">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 4">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 5">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 6">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 7">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 8">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 9">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 10">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 11">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 12">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 13">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 14">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 15">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+            <span style="--i: 16">
+                    <i>SEARCH</i>
+                    WATCH
+                    <i>ELECT</i>
+                </span>
+        </div>
+    </div>
+</div>
+
+<!-- Верхнее меню -->
+<div th:insert="~{fragments/header}"></div>
+
+<!-- Основной контент -->
+<div class="content-wrapper">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="card-header">
+                <h3 class="text-center">Регистрация</h3>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/user/register}" method="post" th:object="${user}">
+                    <div class="mb-3">
+                        <label class="form-label">Логин</label>
+                        <input type="text" class="form-control" th:field="*{login}" required>
+                        <div class="form-text">Минимум 3 символа</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" th:field="*{email}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Пароль</label>
+                        <input type="password" class="form-control" th:field="*{password}" required>
+                        <div class="form-text">Минимум 4 символа</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Подтвердите пароль</label>
+                        <input type="password" class="form-control" name="confirmPassword" required>
+                    </div>
+
+                    <!-- Опция подписки -->
+                    <div class="subscription-option">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="subscribeToPremium" id="subscribeToPremium">
+                            <label class="form-check-label" for="subscribeToPremium">
+                                🎬 Активировать премиум подписку
+                            </label>
+                            <div class="subscription-price">nnn руб./месяц</div>
+                            <div class="subscription-benefits">
+                                <div class="benefit-item">📺 Доступ ко всем фильмам в максимальном качестве</div>
+                                <div class="benefit-item">📥 Скачивание фильмов</div>
+                                <div class="benefit-item">🚀 Приоритетная поддержка</div>
+                                <div class="benefit-item">🎁 Эксклюзивный контент</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a th:href="@{/user/login}">Уже есть аккаунт? Войдите</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Модерация отзывов - Админ-панель</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .admin-sidebar {
+            background: #2c3e50;
+            min-height: 100vh;
+            color: white;
+        }
+        .admin-sidebar .nav-link {
+            color: #bdc3c7;
+            padding: 15px 20px;
+            border-left: 3px solid transparent;
+        }
+        .admin-sidebar .nav-link:hover {
+            color: white;
+            background: #34495e;
+        }
+        .admin-sidebar .nav-link.active {
+            color: white;
+            background: #34495e;
+            border-left-color: #3498db;
+        }
+        .review-card {
+            border-left: 4px solid #ffc107;
+        }
+        .review-approved {
+            border-left-color: #28a745;
+        }
+        .review-rejected {
+            border-left-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <!-- Сайдбар -->
+        <div class="col-md-3 col-lg-2 admin-sidebar">
+            <div class="position-sticky pt-3">
+                <h4 class="text-center mb-4">⚙️ Админ-панель</h4>
+
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/dashboard}">
+                            📊 Дашборд
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/films}">
+                            🎬 Управление фильмами
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/users}">
+                            👥 Пользователи
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/admin/reviews}">
+                            💬 Модерация отзывов
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/content}">
+                            🏷️ Управление контентом
+                        </a>
+                    </li>
+                    <li class="nav-item mt-4">
+                        <a class="nav-link text-warning" th:href="@{/}">
+                            🏠 На сайт
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-danger" th:href="@{/user/logout}">
+                            🚪 Выйти
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Основной контент -->
+        <div class="col-md-9 col-lg-10 p-4">
+            <!-- Заголовок и кнопки -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>💬 Модерация отзывов</h1>
+                <a th:href="@{/admin/reviews/all}" class="btn btn-info">
+                    📋 Все отзывы
+                </a>
+            </div>
+
+            <!-- Сообщения -->
+            <div th:if="${success != null}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${success}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <div th:if="${error != null}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Статистика -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center bg-warning text-dark">
+                        <div class="card-body">
+                            <h3 th:text="${pendingCount != null ? pendingCount : 0}">0</h3>
+                            <p class="mb-0">На модерации</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-success text-white">
+                        <div class="card-body">
+                            <h3 th:text="${approvedCount != null ? approvedCount : 0}">0</h3>
+                            <p class="mb-0">Одобрено</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-danger text-white">
+                        <div class="card-body">
+                            <h3 th:text="${rejectedCount != null ? rejectedCount : 0}">0</h3>
+                            <p class="mb-0">Отклонено</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-info text-white">
+                        <div class="card-body">
+                            <h3 th:text="${totalCount != null ? totalCount : 0}">0</h3>
+                            <p class="mb-0">Всего отзывов</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Фильтры -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Фильтры</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <a th:href="@{/admin/reviews}"
+                               class="btn"
+                               th:classappend="${status == null || status == 'pending'} ? 'btn-warning' : 'btn-outline-warning'">
+                                На модерации (<span th:text="${pendingCount != null ? pendingCount : 0}">0</span>)
+                            </a>
+                            <a th:href="@{/admin/reviews/all}"
+                               class="btn ms-2"
+                               th:classappend="${currentStatus == 'all'} ? 'btn-info' : 'btn-outline-info'">
+                                Все отзывы (<span th:text="${totalCount != null ? totalCount : 0}">0</span>)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Список отзывов -->
+            <div th:if="${reviews != null and reviews.empty}" class="alert alert-info text-center py-5">
+                <h4>🎉 Нет отзывов для отображения!</h4>
+                <p class="mb-0">Все отзывы проверены и обработаны</p>
+            </div>
+
+            <div th:if="${reviews != null and !reviews.empty}">
+                <div th:each="review : ${reviews}"  class="card mb-3"  th:classappend="${ review.status == 'APPROVED' ? 'review-approved' :
+                                      review.status == 'REJECTED' ? 'review-rejected' :
+                                      'review-card'
+                 }">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong th:text="${review.userLogin != null ? review.userLogin : 'Аноним'}"></strong>
+                            <span th:if="${review.status != null and review.status == 'PENDING'}" class="badge bg-warning ms-2">На модерации</span>
+                            <span th:if="${review.status != null and review.status == 'APPROVED'}" class="badge bg-success ms-2">Одобрено</span>
+                            <span th:if="${review.status != null and review.status == 'REJECTED'}" class="badge bg-danger ms-2">Отклонено</span>
+                            <span class="text-warning ms-2">★ <span th:text="${review.rating != null ? review.rating : '0'}"></span>/10</span>
+                        </div>
+                        <small class="text-muted" th:text="${review.createdAt != null ? review.createdAt : 'Дата неизвестна'}"></small>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            К фильму:
+                            <a th:href="@{/films/} + ${review.filmId != null ? review.filmId : 0}"
+                               th:text="${review.filmTitle != null ? review.filmTitle : 'Фильм удален'}"
+                               class="text-decoration-none">
+                            </a>
+                        </h6>
+                        <p class="card-text" th:text="${review.description != null ? review.description : 'Без описания'}"></p>
+
+                        <!-- Найти эту секцию в reviews.html и исправить -->
+                        <div class="btn-group btn-group-sm" th:if="${review.status == 'PENDING'}">
+                            <form th:action="@{/admin/reviews/approve}" method="post" class="d-inline">
+                                <input type="hidden" name="reviewId" th:value="${review.id}">
+                                <button type="submit" class="btn btn-success">
+                                    ✅ Одобрить
+                                </button>
+                            </form>
+                            <form th:action="@{/admin/reviews/reject}" method="post" class="d-inline">
+                                <input type="hidden" name="reviewId" th:value="${review.id}">
+                                <button type="submit" class="btn btn-danger ms-2">
+                                    ❌ Отклонить
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="btn-group btn-group-sm mt-2">
+                            <form th:action="@{/admin/reviews/delete}" method="post" class="d-inline">
+                                <input type="hidden" name="reviewId" th:value="${review.id}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm"
+                                        onclick="return confirm('Удалить отзыв без возможности восстановления?')">
+                                    🗑️ Удалить
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Если reviews = null -->
+            <div th:if="${reviews == null}" class="alert alert-warning text-center py-5">
+                <h4>⚠️ Данные отзывов не загружены</h4>
+                <p class="mb-0">Пожалуйста, проверьте соединение с базой данных</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Автоматическое скрытие алертов через 5 секунд
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert:not(.alert-warning)');
+            alerts.forEach(function(alert) {
+                if (alert.classList.contains('show')) {
+                    var bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }
+            });
+        }, 5000);
+    });
+</script>
+</body>
+</html>

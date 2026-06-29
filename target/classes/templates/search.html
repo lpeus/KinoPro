@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Расширенный поиск - Кинопоиск</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600&family=Poppins:wght@100;500;600;800;900&family=Lobster+Two:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font1: 'Poppins', sans-serif;
+            --white: #fff;
+            --black: #000;
+            --primary-dark: #222;
+            --primary-color: #5c5fc4;
+            --second-color: #c4c15c;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1d1d1f 0%, #000 100%);
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .filter-section {
+            background: rgba(29, 29, 31, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .filter-section h5 {
+            color: white;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .filter-section .form-label {
+            color: #a2a2a8;
+            font-weight: 500;
+        }
+
+        .filter-section .form-control,
+        .filter-section .form-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .filter-section .form-control:focus,
+        .filter-section .form-select:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 0 10px rgba(92, 95, 196, 0.3);
+        }
+
+        .filter-section .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .results-count {
+            font-size: 1.1em;
+            color: #a2a2a8;
+        }
+
+        .film-card {
+            transition: transform 0.2s;
+            background: rgba(29, 29, 31, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .film-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .film-card .card-title {
+            color: white;
+        }
+
+        .film-card .card-text {
+            color: #a2a2a8;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--second-color));
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(92, 95, 196, 0.4);
+        }
+
+        .btn-outline-secondary {
+            border-color: rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 25px;
+        }
+
+        .btn-outline-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        h2 {
+            color: white;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+<div th:insert="~{fragments/header}"></div>
+
+<div class="container mt-4">
+    <h2>🔍 Расширенный поиск фильмов</h2>
+
+    <div class="row">
+        <!-- Фильтры -->
+        <div class="col-lg-3">
+            <div class="filter-section sticky-top" style="top: 20px;">
+                <h5>Фильтры</h5>
+
+                <form th:action="@{/search}" method="get">
+                    <!-- По названию -->
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <input type="text" class="form-control" name="title"
+                               th:value="${searchTitle}" placeholder="Введите название...">
+                    </div>
+
+                    <!-- По жанру -->
+                    <div class="mb-3" th:if="${genres}">
+                        <label class="form-label">Жанр</label>
+                        <select class="form-select" name="genre">
+                            <option value="">Любой жанр</option>
+                            <th:block th:each="genre : ${genres}">
+                                <option th:value="${genre.id}"
+                                        th:text="${genre.title}"
+                                        th:selected="${searchGenre == genre.id}">
+                                </option>
+                            </th:block>
+                        </select>
+                    </div>
+
+                    <!-- По году -->
+                    <div class="mb-3">
+                        <label class="form-label">Год выпуска</label>
+                        <select class="form-select" name="year">
+                            <option value="">Любой год</option>
+                            <th:block th:each="year : ${availableYears}">
+                                <option th:value="${year}"
+                                        th:text="${year}"
+                                        th:selected="${searchYear == year}">
+                                </option>
+                            </th:block>
+                        </select>
+                    </div>
+
+                    <!-- По режиссеру -->
+                    <div class="mb-3">
+                        <label class="form-label">Режиссер</label>
+                        <input type="text" class="form-control" name="director"
+                               th:value="${searchDirector}" placeholder="Имя режиссера...">
+                    </div>
+
+                    <!-- По актеру -->
+                    <div class="mb-3">
+                        <label class="form-label">Актер</label>
+                        <input type="text" class="form-control" name="actor"
+                               th:value="${searchActor}" placeholder="Имя актера...">
+                    </div>
+
+                    <!-- Сортировка -->
+                    <div class="mb-3">
+                        <label class="form-label">Сортировка</label>
+                        <select class="form-select" name="sort">
+                            <option value="">По умолчанию</option>
+                            <option value="rating" th:selected="${searchSort == 'rating'}">По рейтингу (убывание)</option>
+                            <option value="year" th:selected="${searchSort == 'year'}">По году (убывание)</option>
+                            <option value="title" th:selected="${searchSort == 'title'}">По названию (А-Я)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mb-2">🔍 Применить фильтры</button>
+                    <a th:href="@{/search}" class="btn btn-outline-secondary w-100">🔄 Сбросить</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Результаты -->
+        <div class="col-lg-9">
+            <!-- Статистика -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="results-count">
+                    <h4 class="text-white mb-0">🔍 Найдено фильмов: <strong th:text="${resultsCount}">0</strong></h4>
+                </div>
+                <div>
+                    <a th:href="@{/films}" class="btn btn-outline-primary me-2">📽️ Все фильмы</a>
+                    <a th:href="@{/films/top}" class="btn btn-outline-success">⭐ Топ фильмы</a>
+                </div>
+            </div>
+
+            <!-- Сообщения -->
+            <div th:if="${info}" class="alert alert-info" style="background: rgba(13, 110, 253, 0.2); border-color: rgba(13, 110, 253, 0.5); color: white;">
+                <span th:text="${info}"></span>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger" style="background: rgba(220, 53, 69, 0.2); border-color: rgba(220, 53, 69, 0.5); color: white;">
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- Список фильмов -->
+            <div th:if="${films != null && films.empty}" class="alert alert-warning text-center py-5" style="background: rgba(255, 193, 7, 0.2); border-color: rgba(255, 193, 7, 0.5); color: white;">
+                <h5>😔 Фильмы не найдены</h5>
+                <p>Попробуйте изменить критерии поиска или <a th:href="@{/films}" class="text-white">посмотрите все фильмы</a></p>
+            </div>
+
+            <div class="row" th:if="${films != null && !films.empty}">
+                <div th:each="film : ${films}" class="col-xl-4 col-lg-6 mb-4">
+                    <div class="card film-card h-100">
+                        <div style="position: relative;">
+                            <img th:src="${film.image}" class="card-img-top"
+                                 style="height: 300px; object-fit: cover;"
+                                 th:alt="${film.title}"
+                                 onerror="this.src='https://via.placeholder.com/300x300/333/fff?text=Постер+фильма'">
+                            <div style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.8); color: #ffd700; padding: 5px 10px; border-radius: 15px; font-weight: bold;">
+                                ★ <span th:text="${film.rating != null ? film.rating : 'N/A'}"></span>
+                            </div>
+                            <div th:if="${film.age}" style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.8); color: white; padding: 5px 10px; border-radius: 15px;">
+                                <span th:text="${film.age} + '+'"></span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title" th:text="${film.title}"></h5>
+                            <div class="mb-2">
+                                <span class="badge" style="background: var(--primary-color);" th:text="${film.yearRelease}"></span>
+                                <th:block th:if="${film.genres}">
+                                    <span th:each="genre, iter : ${film.genres}" 
+                                          class="badge" 
+                                          style="background: rgba(255,255,255,0.2); margin-left: 5px;"
+                                          th:text="${genre.title}">
+                                    </span>
+                                </th:block>
+                            </div>
+                            <p class="card-text" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;"
+                               th:text="${film.description}"></p>
+                        </div>
+                        <div class="card-footer" style="background: rgba(255,255,255,0.05); border-top: 1px solid rgba(255,255,255,0.1);">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a th:href="@{'/films/' + ${film.id}}" class="btn btn-primary btn-sm">
+                                    📖 Подробнее
+                                </a>
+                                <small class="text-muted" th:if="${film.time}"
+                                       th:text="${film.time}"></small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${film.title}">Фильм - КиноPro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600&family=Poppins:wght@100;500;600;800;900&family=Lobster+Two:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font1: 'Poppins', sans-serif;
+            --white: #fff;
+            --black: #000;
+            --primary-dark: #222;
+            --primary-color: #5c5fc4;
+            --second-color: #c4c15c;
+        }
+
+        body {
+            background: transparent;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        .navbar {
+            background: rgba(29, 29, 31, 0.8) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Фоновая анимация */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #1d1d1f 0%, #000 100%);
+            overflow: hidden;
+        }
+
+        .background-animation .container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .background-animation .box {
+            transform-style: preserve-3d;
+            animation: animate 7s ease-in-out infinite alternate;
+        }
+
+        .background-animation span {
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.5) 90%, transparent);
+            text-transform: uppercase;
+            line-height: 0.76em;
+            position: absolute;
+            color: var(--white);
+            font-size: 3.5em;
+            white-space: nowrap;
+            font-weight: bold;
+            padding: 0px 10px;
+            transform-style: preserve-3d;
+            text-shadow: 0 10px 15px rgba(0,0,0,0.3);
+            transform: translate(-50%, -50%) rotateX(calc(var(--i) * 22.5deg)) translateZ(109px);
+            opacity: 0.7;
+        }
+
+        .background-animation span i {
+            font-style: initial;
+        }
+
+        .background-animation span i:nth-child(1) {
+            color: var(--primary-color);
+        }
+
+        .background-animation span i:nth-child(2) {
+            color: var(--second-color);
+        }
+
+        @keyframes animate {
+            0% {
+                transform: perspective(500px) rotateX(0deg) rotate(5deg);
+            }
+            100% {
+                transform: perspective(50px) rotateX(360deg) rotate(5deg);
+            }
+        }
+
+        /* Hero секция фильма */
+        .film-hero-section {
+            background: rgba(29, 29, 31, 0.8);
+            color: white;
+            padding: 80px 0 40px;
+            margin: 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .film-hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .film-poster {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .film-poster:hover {
+            transform: scale(1.02);
+        }
+
+        .film-poster img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .film-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #fff 0%, #a2a2a8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .rating-badge-large {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            color: #ffd700;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .film-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .meta-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .meta-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .meta-label {
+            font-size: 0.9rem;
+            color: #a2a2a8;
+            margin-bottom: 5px;
+        }
+
+        .meta-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-watch {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-watch:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-watch:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+    .btn-action {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    border-radius: 50px !important;
+    padding: 12px 25px !important;
+    color: white !important;
+    transition: all 0.3s ease !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+.btn-action:hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+    transform: translateY(-2px) !important;
+    color: white !important;
+}
+
+        /* Контент секции */
+        .content-section {
+            background: rgba(29, 29, 31, 0.8);
+            padding: 40px;
+            margin: 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #fff 0%, #a2a2a8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .description-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #e0e0e0;
+        }
+
+        /* Актеры */
+        .actors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .actor-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .actor-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .actor-name {
+            font-weight: 600;
+            margin-top: 10px;
+            color: white;
+        }
+
+        /* Отзывы */
+        .review-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .review-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .review-rating {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .review-form {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 10px;
+            padding: 12px 15px;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 0 10px rgba(92, 95, 196, 0.3);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Сетка фильмов (для похожих фильмов) */
+        .films-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+            justify-items: center;
+        }
+
+        .film-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            position: relative;
+            width: 300px;
+            height: 450px;
+        }
+
+        .film-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .film-image-link {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .film-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .film-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .rating-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #ffd700;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            z-index: 2;
+        }
+
+        .film-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .film-card:hover .film-info {
+            transform: translateY(0);
+        }
+
+        .film-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .film-meta {
+            font-size: 0.9rem;
+            color: #a2a2a8;
+            margin-bottom: 1rem;
+        }
+
+        .film-description {
+            font-size: 0.85rem;
+            color: #ccc;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .btn-details {
+            background: rgba(92, 95, 196, 0.8);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 20px;
+            color: white;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-details:hover {
+            background: rgba(92, 95, 196, 1);
+            transform: scale(1.05);
+        }
+
+        /* Анимации */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .film-title {
+                font-size: 2.5rem;
+            }
+
+            .film-meta-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-watch, .btn-action {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .background-animation span {
+                font-size: 2em;
+            }
+
+            .films-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+
+            .film-card {
+                width: 280px;
+                height: 420px;
+            }
+        }
+
+        .genre-badge {
+            background: linear-gradient(135deg, var(--primary-color), var(--second-color));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin: 0 5px 5px 0;
+            display: inline-block;
+        }
+
+    </style>
+</head>
+<body>
+<!-- Фоновая анимация -->
+<div class="background-animation">
+    <div class="container">
+        <div class="box">
+            <span style="--i: 1"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 2"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 3"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 4"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 5"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 6"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 7"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 8"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 9"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 10"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 11"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 12"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 13"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 14"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 15"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+            <span style="--i: 16"><i>SEARCH</i> WATCH <i>ELECT</i></span>
+        </div>
+    </div>
+</div>
+
+<div class="content-wrapper">
+    <div th:insert="~{fragments/header}"></div>
+
+    <!-- Hero секция фильма -->
+    <div class="film-hero-section">
+        <div class="container">
+            <!-- Навигация -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}" class="text-white-50">Главная</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/films}" class="text-white-50">Фильмы</a></li>
+                    <li class="breadcrumb-item active text-white" th:text="${film.title}"></li>
+                </ol>
+            </nav>
+
+            <div class="row align-items-start">
+                <!-- Постер -->
+                <div class="col-md-4 mb-4">
+                    <div class="film-poster animate-fade-in">
+                        <img th:src="${film.image}" th:alt="${film.title}"
+                             onerror="this.src='https://via.placeholder.com/400x600/333/fff?text=Постер+фильма'">
+                    </div>
+                </div>
+
+                <!-- Информация -->
+                <div class="col-md-8">
+                    <div class="film-hero-content">
+                        <h1 class="film-title animate-fade-in" th:text="${film.title}"></h1>
+
+                        <div class="rating-badge-large animate-fade-in" style="animation-delay: 0.1s;">
+                            ★ <span th:text="${averageRating} + '/10'"></span>
+                            <span class="ms-2 text-white-50" ></span>
+                        </div>
+
+                        <!-- Жанры -->
+                        <div class="mb-4 animate-fade-in" style="animation-delay: 0.2s;" th:if="${film.genres}">
+                            <th:block th:each="genre : ${film.genres}">
+                                <span class="genre-badge" th:text="${genre.title}"></span>
+                            </th:block>
+                        </div>
+
+                        <!-- Мета-информация -->
+                        <div class="film-meta-grid animate-fade-in" style="animation-delay: 0.3s;">
+                            <div class="meta-item">
+                                <div class="meta-label">Год выпуска</div>
+                                <div class="meta-value" th:text="${film.yearRelease}"></div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Возрастной рейтинг</div>
+                                <div class="meta-value" th:text="${film.age} + '+'"></div>
+                            </div>
+                            <div class="meta-item" th:if="${film.director}">
+                                <div class="meta-label">Режиссер</div>
+                                <div class="meta-value" th:text="${film.director.fullName}"></div>
+                            </div>
+                            <div class="meta-item" th:if="${film.time}">
+                                <div class="meta-label">Продолжительность</div>
+                                <div class="meta-value" th:text="${film.time}"></div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки действий -->
+                        <div class="action-buttons animate-fade-in" style="animation-delay: 0.4s;">
+                            <!-- Кнопка просмотра -->
+                            <a th:if="${session.user != null && session.user.isSubscriptionActive()}"
+                               th:href="@{'/player/' + ${film.id}}"
+                               class="btn btn-watch">
+                                ▶ Смотреть фильм
+                            </a>
+                            <a th:if="${session.user != null && !session.user.isSubscriptionActive()}"
+                               th:href="@{/user/subscription}"
+                               class="btn btn-watch" style="background: rgba(255,255,255,0.1);"
+                               title="Требуется подписка">
+                                ▶ Оформить подписку
+                            </a>
+                            <a th:if="${session.user == null}" th:href="@{/user/login}"
+                               class="btn btn-watch">
+                                ▶ Войти для просмотра
+                            </a>
+
+                            <!-- Действия пользователя -->
+                            <div th:if="${session.user != null && !session.user.admin}" class="d-flex gap-2 flex-wrap">
+                                <form th:action="@{/user/add-to-watchlist}" method="post" class="d-inline">
+                                    <input type="hidden" name="filmId" th:value="${film.id}">
+                                    <button type="submit" class="btn btn-action">📝 Запланировать</button>
+                                </form>
+                                <form th:action="@{/user/mark-as-watched}" method="post" class="d-inline">
+                                    <input type="hidden" name="filmId" th:value="${film.id}">
+                                    <button type="submit" class="btn btn-action">✅ Просмотрено</button>
+                                </form>
+                                <form th:action="@{/user/add-to-favorites}" method="post" class="d-inline">
+                                    <input type="hidden" name="filmId" th:value="${film.id}">
+                                    <button type="submit" class="btn btn-action">⭐ В избранное</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Описание фильма -->
+    <div class="content-section">
+        <div class="container">
+            <h2 class="section-title">📖 Описание</h2>
+            <p class="description-text" th:text="${film.description}"></p>
+        </div>
+    </div>
+
+    <!-- Актеры -->
+    <div class="content-section" th:if="${film.actors}">
+        <div class="container">
+            <h2 class="section-title">🎭 Актёры</h2>
+            <div class="actors-grid">
+                <div th:each="actor : ${film.actors}" class="actor-card animate-fade-in">
+                    <div class="actor-name" th:text="${actor.fullName}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Отзывы -->
+    <div class="content-section">
+        <div class="container">
+            <h2 class="section-title">💬 Отзывы пользователей</h2>
+
+            <!-- Статистика отзывов -->
+            <div th:if="${reviewsCount > 0}" class="row mb-5">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="me-2 text-white">5★</span>
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                            <div class="progress-bar bg-success"
+                                 th:style="'width: ' + ${(rating5/reviewsCount)*100} + '%'"></div>
+                        </div>
+                        <span class="ms-2 text-white" th:text="${rating5}"></span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="me-2 text-white">4★</span>
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                            <div class="progress-bar bg-info"
+                                 th:style="'width: ' + ${(rating4/reviewsCount)*100} + '%'"></div>
+                        </div>
+                        <span class="ms-2 text-white" th:text="${rating4}"></span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="me-2 text-white">3★</span>
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                            <div class="progress-bar bg-warning"
+                                 th:style="'width: ' + ${(rating3/reviewsCount)*100} + '%'"></div>
+                        </div>
+                        <span class="ms-2 text-white" th:text="${rating3}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Форма отзыва -->
+            <div th:if="${session.user != null && !session.user.admin && !hasReviewed}" class="review-form mb-5">
+                <h5 class="mb-4">Оставить отзыв</h5>
+                <form th:action="@{'/films/' + ${film.id} + '/review'}" method="post">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Ваша оценка</label>
+                            <select name="rating" class="form-select" required>
+                                <option value="10">10 - Великолепно</option>
+                                <option value="9">9 - Отлично</option>
+                                <option value="8">8 - Очень хорошо</option>
+                                <option value="7">7 - Хорошо</option>
+                                <option value="6">6 - Нормально</option>
+                                <option value="5">5 - Средне</option>
+                                <option value="4">4 - Плохо</option>
+                                <option value="3">3 - Очень плохо</option>
+                                <option value="2">2 - Ужасно</option>
+                                <option value="1">1 - Отвратительно</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">Текст отзыва</label>
+                            <textarea name="description" class="form-control" rows="3"
+                                      placeholder="Поделитесь вашим мнением о фильме..." required></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-watch">Отправить отзыв</button>
+                </form>
+            </div>
+
+            <!-- Список отзывов -->
+            <div th:if="${reviews.empty}" class="text-center py-5">
+                <h4 class="text-white-50">Пока нет отзывов на этот фильм</h4>
+                <p class="text-white-50">Будьте первым, кто оставит отзыв!</p>
+            </div>
+
+            <div th:each="review : ${reviews}" class="review-card animate-fade-in">
+                <div class="review-header">
+                    <div>
+                        <strong th:text="${review.userLogin}"></strong>
+                        <span class="review-rating ms-2">★ <span th:text="${review.rating}"></span></span>
+                    </div>
+                </div>
+                <p class="card-text mb-0" th:text="${review.description}"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Похожие фильмы -->
+    <div class="content-section" th:if="${!similarFilms.empty}">
+        <div class="container">
+            <h2 class="section-title">🎬 Похожие фильмы</h2>
+            <div class="films-grid">
+                <div th:each="similarFilm : ${similarFilms}" class="film-card">
+                    <div class="rating-badge">★ <span th:text="${similarFilm.rating}"></span></div>
+                    <a th:href="@{'/films/' + ${similarFilm.id}}" class="film-image-link">
+                        <img th:src="${similarFilm.image}" th:alt="${similarFilm.title}"
+                             onerror="this.src='https://via.placeholder.com/300x450/333/fff?text=Постер+фильма'">
+                    </a>
+                    <div class="film-info">
+                        <div class="film-title" th:text="${similarFilm.title}"></div>
+                        <div class="film-meta">
+                            Год: <span th:text="${similarFilm.yearRelease}"></span> |
+                            Рейтинг: <span th:text="${similarFilm.rating}"></span>
+                        </div>
+                        <div class="film-description" th:text="${similarFilm.description}"></div>
+                        <a th:href="@{'/films/' + ${similarFilm.id}}" class="btn btn-details">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Анимации при скролле
+    document.addEventListener('DOMContentLoaded', function() {
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = "1";
+                    entry.target.style.transform = "translateY(0)";
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.animate-fade-in').forEach(el => {
+            el.style.opacity = "0";
+            el.style.transform = "translateY(30px)";
+            el.style.transition = "opacity 0.6s ease, transform 0.6s ease";
+            observer.observe(el);
+        });
+    });
+</script>
+</body>
+</html>

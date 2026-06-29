@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">КиноPro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .search-form {
+            max-width: 800px;
+            margin: 0 auto;
+            flex-grow: 1;
+        }
+        .search-input {
+            border-radius: 25px;
+            padding: 12px 25px;
+            border: 2px solid rgba(92, 95, 196, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            width: 100%;
+        }
+        .search-input:focus {
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 15px rgba(92, 95, 196, 0.4);
+            outline: none;
+        }
+        .search-input::placeholder {
+            color: rgba(92, 95, 196, 0.7);
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+        .nav-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+        }
+        .nav-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.1);
+        }
+        .brand-dropdown .dropdown-toggle::after {
+            display: none;
+        }
+        .user-name {
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .navbar-nav {
+            flex-wrap: nowrap;
+        }
+        .brand-link {
+            text-decoration: none;
+            color: white !important;
+            font-weight: bold;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+        }
+        .brand-link:hover {
+            color: var(--primary-color) !important;
+            transform: scale(1.05);
+        }
+        /* Адаптивность для мобильных */
+        @media (max-width: 768px) {
+            .search-form {
+                max-width: 100%;
+                margin: 10px 0;
+            }
+            .search-input {
+                font-size: 1rem;
+                padding: 10px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <!-- Бренд с ссылкой на главную -->
+        <div class="navbar-brand me-4">
+            <a class="brand-link" th:href="@{/}" th:onclick="handleBrandClick(event)">
+                🎬 КиноPro
+            </a>
+        </div>
+
+        <!-- Центральная поисковая строка -->
+        <div class="search-form">
+            <form th:action="@{/films/search}" method="get" class="d-flex">
+                <input type="search" name="query" class="form-control search-input"
+                       placeholder="SEARCH..." required>
+            </form>
+        </div>
+
+        <!-- Правая часть навигации -->
+        <ul class="navbar-nav ms-3 align-items-center">
+            <!-- Для неавторизованных - иконка входа -->
+            <li class="nav-item" th:if="${session.user == null}">
+                <a class="nav-link nav-icon" th:href="@{/user/login}" title="Войти">
+                    <img src="/images/enter.png" alt="Войти" style="width: 24px; height: 24px;"
+                         onerror="this.style.display='none'; this.parentNode.innerHTML='🔐';">
+                </a>
+            </li>
+
+            <!-- Для авторизованных пользователей -->
+            <li class="nav-item" th:if="${session.user != null && !session.user.admin}">
+                <a class="nav-link nav-icon" th:href="@{/user/profile}"
+                   th:title="${'Профиль: ' + session.user.login}">
+                    <span class="user-name" th:text="${session.user.login}"></span>
+                </a>
+            </li>
+
+            <!-- Для администраторов -->
+            <li class="nav-item" th:if="${session.user != null && session.user.admin}">
+                <a class="nav-link nav-icon" th:href="@{/admin/dashboard}" title="Админ панель">
+                    ⚙️
+                </a>
+            </li>
+
+            <!-- Иконка выхода/входа для всех авторизованных -->
+            <li class="nav-item" th:if="${session.user != null}">
+                <a class="nav-link nav-icon" th:href="@{/user/logout}" title="Выйти">
+                    <img src="/images/enter.png" alt="Выйти" style="width: 24px; height: 24px;"
+                         onerror="this.style.display='none'; this.parentNode.innerHTML='🚪';">
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Сообщения -->
+<div class="container mt-3">
+    <div th:if="${success}" class="alert alert-success alert-dismissible">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${warning}" class="alert alert-warning alert-dismissible">
+        <span th:text="${warning}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function handleBrandClick(event) {
+     // Получаем текущий путь
+     const currentPath = window.location.pathname;
+
+     // Если мы уже на главной странице, перенаправляем в каталог
+     if (currentPath === '/' || currentPath === '' || currentPath === '/index' || currentPath.includes('/index')) {
+         event.preventDefault();
+         window.location.href = '/films';
+     }
+     // Иначе стандартное поведение (переход на главную)
+ }
+
+ // Авто-отправка формы поиска при нажатии Enter
+ document.addEventListener('DOMContentLoaded', function() {
+     const searchInput = document.querySelector('.search-input');
+     if (searchInput) {
+         searchInput.addEventListener('keypress', function(e) {
+             if (e.key === 'Enter') {
+                 this.form.submit();
+             }
+         });
+     }
+ });
+</script>
+</body>
+</html>
